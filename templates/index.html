@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jazz.GPT</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Jazz.GPT</h1>
+        <div class="search-container">
+            <input type="text" id="searchBox" placeholder="Ask me anything..." />
+            <button onclick="sendMessage()">Send</button>
+        </div>
+        <div id="response" class="response-area"></div>
+    </div>
+
+    <script>
+        async function sendMessage() {
+            const query = document.getElementById('searchBox').value;
+            const responseDiv = document.getElementById('response');
+            
+            if (!query.trim()) return;
+            
+            responseDiv.innerHTML = 'Loading...';
+            
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({message: query})
+                });
+                
+                const data = await response.json();
+                responseDiv.innerHTML = data.response;
+                document.getElementById('searchBox').value = '';
+            } catch (error) {
+                responseDiv.innerHTML = 'Error: ' + error.message;
+            }
+        }
+        
+        document.getElementById('searchBox').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') sendMessage();
+        });
+    </script>
+</body>
+</html>
